@@ -53,7 +53,7 @@ No. It has to stay on for as long as you use the program, because Apple's screen
 | Ctrl+V | Paste text from the PC |
 | Drag the phone's frame | Move the window |
 | Ctrl + wheel | Zoom in / out |
-| Right-click on the frame | Menu |
+| Right-click on the frame | Menu, including **إيقاف العرض** (Stop showing) |
 
 ## Not connecting?
 
@@ -66,20 +66,30 @@ Click **مش بيوصل؟ افحص** (Not connecting? Check) on the screen, or c
 
 Sound stays on the iPhone, and protected content such as Netflix may appear black.
 
+## Coming soon
+
+These aren't finished yet:
+
+- **The iPhone's own keyboard.** iOS hides it while the PC's keyboard is attached. Since 0.1.2 the PC's keyboard detaches after 4 seconds without typing, which should bring it back. This still has to be confirmed on a real iPhone. If it stays hidden, close Stay Here.
+- **Arabic letters in Windows order.** Apple arranges some Arabic letters differently, so the د key types ة. Until this is built in, look on the iPhone for an **Arabic PC** layout in `Settings > General > Keyboard > Hardware Keyboard`, which only appears just after you type from the PC.
+- **A notification on the iPhone with a stop button.** You can try it now: right-click the frame, choose **إشعار على الآيفون بزرار إيقاف** (Notification on the iPhone with a stop button) and follow the steps. It's off by default and needs the free [ntfy](https://ntfy.sh) app. The PC side is tested; the button on the iPhone isn't yet.
+
 ## Privacy
 
 The picture and your touches travel directly between the iPhone and the PC, and the program has no server. It goes online to download the developer files (from GitHub) and have them signed for your device by Apple's servers. If the usual search for the iPhone fails, the program looks for Apple devices on your local network only.
+
+If you turn on the iPhone notification, a short "your screen is being shown" message and the stop command pass through ntfy.sh. Nothing from your screen is sent.
 
 ## Development
 
 ```
 python -m stay_here --demo       # simulated phone
-python tests/test_window.py      # also: test_video, test_doctor, test_refresh, test_engine_idle
+python tests/test_window.py      # also: test_video, test_doctor, test_refresh, test_keyboard, test_notify, test_engine_idle
 python tests/probe_live.py 20    # measure a real iPhone's stream
 
 pip install -r requirements-build.txt
 python build.py                  # standalone version in dist/
-iscc /DAppVersion=0.1.1 installer.iss   # installer, needs Inno Setup 6
+iscc /DAppVersion=0.1.2 installer.iss   # installer, needs Inno Setup 6
 ```
 
 ## License

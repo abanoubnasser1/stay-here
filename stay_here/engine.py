@@ -31,6 +31,7 @@ from pymobiledevice3.remote.core_device.hid_service import (
     DIGITIZER_EVENT_START,
     TOUCHSCREEN_STATE_CONTACT,
     TOUCHSCREEN_STATE_RELEASE,
+    UniversalHIDServiceService,
 )
 from pymobiledevice3.remote.core_device.pasteboard_service import PasteboardService
 from pymobiledevice3.remote.core_device.vnc_server import VncStreamServer, _VncClient, content_size
@@ -52,6 +53,11 @@ BUTTONS = {
     "volume-down": (0x0C, 0xEA),
     "siri": (0x0C, 0xCF),
 }
+
+
+# iOS hides its own on-screen keyboard while a hardware keyboard is attached, so ours is detached after
+# this many seconds without typing. Attaching it again takes about 0.3 s on the next key.
+KEYBOARD_IDLE_SECONDS = 4
 
 
 class UserError(Exception):
@@ -149,6 +155,10 @@ class VideoSession(VncStreamServer):
         self._engine = engine
         self._wireless = wireless
         self._tasks: list[asyncio.Task] = []
+        self._keyboard: UniversalHIDServiceService | None = None
+        self._keyboard_id = 0
+        self._keys_down = False
+        self._last_key = 0.0
         # The refresh loop only runs while there is a viewer.
         self._clients.add(_VncClient(None, None))
 
@@ -226,8 +236,32 @@ class VideoSession(VncStreamServer):
         )
 
     async def keys(self, usages: frozenset[int]) -> None:
-        await self._ensure_keyboard()
-        await self._uhs.send_keyboard(self._kb_service_id, usages)
+        """The keyboard has a connection of its own: the phone drops the keyboard when that closes."""
+        if self._keyboard is None:
+            if not usages:
+                return  # a release with nothing attached
+            await self._ensure_hid()
+            keyboard = UniversalHIDServiceService(self._rsd)
+            await keyboard.connect()
+            self._keyboard = keyboard
+            self._keyboard_id = await keyboard.create_keyboard_service()
+        await self._keyboard.send_keyboard(self._keyboard_id, usages)
+        self._keys_down, self._last_key = bool(usages), time.monotonic()
+
+    async def release_keyboard(self) -> None:
+        keyboard, self._keyboard, self._keys_down = self._keyboard, None, False
+        if keyboard is not None:
+            with contextlib.suppress(Exception):
+                await asyncio.wait_for(keyboard.close(), 2)
+
+    async def idle(self) -> None:
+        """Called about twice a second: give the phone its own keyboard back once typing has stopped."""
+        if self._keyboard and not self._keys_down and time.monotonic() - self._last_key > KEYBOARD_IDLE_SECONDS:
+            await self.release_keyboard()
+
+    async def _stop_hid(self) -> None:
+        await self.release_keyboard()
+        await super()._stop_hid()
 
     async def button(self, name: str) -> None:
         page, code = BUTTONS[name]
@@ -285,6 +319,7 @@ class Engine(QObject):
     notice = Signal(str)
     display = Signal(int, int)  # the phone's own screen, in pixels
     host_found = Signal(str)
+    sharing = Signal()  # the phone's screen is now being shown
 
     def __init__(self) -> None:
         super().__init__()
@@ -299,6 +334,7 @@ class Engine(QObject):
         self._loop: asyncio.AbstractEventLoop | None = None
         self.last_frame = 0.0
         self._next_scan = 0.0
+        self._paused = False
         self._thread = threading.Thread(target=self._run, name="iphone-engine", daemon=True)
 
     # ----- called from the window's thread
@@ -311,10 +347,31 @@ class Engine(QObject):
             self._loop.call_soon_threadsafe(self._restart.set)
             self._thread.join(timeout=12)
 
-    def set_mode(self, mode: str) -> None:
-        self.mode = mode
+    def pause(self) -> None:
+        """Disconnect and stay disconnected until resume()."""
+        self._set_paused(True)
+
+    def resume(self) -> None:
+        self._set_paused(False)
+
+    def _set_paused(self, paused: bool) -> None:
+        # Both changes happen together on the engine's thread; otherwise it could connect twice in a row.
+        def change() -> None:
+            self._paused = paused
+            self._restart.set()
+
+        if self._loop:
+            self._loop.call_soon_threadsafe(change)
+        else:
+            self._paused = paused
+
+    def _wake_up(self) -> None:
         if self._loop:
             self._loop.call_soon_threadsafe(self._restart.set)
+
+    def set_mode(self, mode: str) -> None:
+        self.mode = mode
+        self._wake_up()
 
     def set_host(self, host: str) -> None:
         self.host = host
@@ -363,6 +420,10 @@ class Engine(QObject):
         self._loop = asyncio.get_running_loop()
         while not self._quit.is_set():
             self._restart.clear()
+            if self._paused:
+                self.status.emit("العرض متوقف")
+                await self._restart.wait()
+                continue
             try:
                 await self._session()
             except Exception as e:
@@ -467,6 +528,8 @@ class Engine(QObject):
             try:
                 await session.start()
                 self.status.emit("")
+                if not self._restart.is_set():
+                    self.sharing.emit()
                 if not live:
                     self.notice.emit(f"iOS {version}: العرض بلقطات متتالية (أبطأ). البث السلس محتاج iOS 27")
                 await self._pump(tunnel, rsd, session, transport)
@@ -513,6 +576,7 @@ class Engine(QObject):
                     self.notice.emit("الأمر ماوصلش للآيفون")
                     with contextlib.suppress(Exception):
                         await session.reset_input()
+            await session.idle()
             with contextlib.suppress(asyncio.TimeoutError):
                 await asyncio.wait_for(self._wake.wait(), 0.5)
 

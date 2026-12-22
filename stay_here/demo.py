@@ -23,9 +23,17 @@ class DemoEngine(Engine):
         self.device.emit("iPhone14,5", "Demo iPhone", "Demo")
         self.status.emit("")
         self.timer.start()
+        self.sharing.emit()
 
     def shutdown(self) -> None:
         self.timer.stop()
+
+    def pause(self) -> None:
+        self.timer.stop()
+        self.status.emit("العرض متوقف")
+
+    def resume(self) -> None:
+        self.start()
 
     def set_mode(self, mode: str) -> None:
         self.mode = mode

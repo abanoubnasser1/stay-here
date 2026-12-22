@@ -1,6 +1,11 @@
 Your iPhone on the Windows desktop at its real size, controlled with mouse and keyboard over USB or Wi-Fi.
 
-**In this release:** the installer has Stay Here's own look, is in English, and can take you to [abanoubnasser.com](https://abanoubnasser.com/stay-here) when it's done. The program itself works as before.
+**In this release:**
+- **Stop showing:** the menu has a stop command (إيقاف العرض). Stay Here then stays disconnected until you bring the screen back.
+- **The iPhone's own keyboard:** the PC's keyboard now detaches after 4 seconds without typing, so iOS can show its own again. Not yet confirmed on a real iPhone.
+- **To try, off by default:** a notification on the iPhone with a stop button, through the free ntfy app. The button on the iPhone hasn't been tested yet.
+
+**Coming soon:** Arabic letters in Windows order. For now the د key types ة; the README has a workaround to try.
 
 **Installation:**
 1. Install [Apple Devices](https://apps.microsoft.com/detail/9np83lwlpz9k) from the Microsoft Store and open it.
