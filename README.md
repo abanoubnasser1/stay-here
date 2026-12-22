@@ -2,82 +2,73 @@
 
 # Stay Here
 
-**[تحميل آخر إصدار](https://github.com/abanoubnasser1/stay-here/releases/latest)** · [صفحة الأداة](https://abanoubnasser.com/stay-here)
+Your iPhone on your Windows desktop at its **true physical size**, controlled with mouse and keyboard over USB or Wi-Fi. No jailbreak, and no app to install on the phone.
 
-آيفون على شاشة الويندوز **بالحجم الحقيقي**، تتحكم فيه بالماوس والكيبورد، بالـUSB أو الـWi-Fi.
+**[Download the latest release](https://github.com/abanoubnasser1/stay-here/releases/latest)** · [Website](https://abanoubnasser.com/stay-here)
 
-*Your iPhone on your Windows desktop at its true physical size, controlled with mouse and keyboard over USB or Wi-Fi. No jailbreak and no app on the phone. The interface is in Arabic; English instructions are [below](#english).*
+The program's interface is in Arabic, so this guide gives each menu item in Arabic with its meaning.
 
-## المتطلبات
+## Requirements
 
 | | |
 |---|---|
-| الكمبيوتر | ويندوز 10 أو 11، وبرنامج [Apple Devices](https://apps.microsoft.com/detail/9np83lwlpz9k) |
-| iOS 27 أو أحدث | فيديو مباشر وتحكم كامل |
-| iOS 17.4 لحد 26 | لقطات متتالية (أبطأ)، والكيبورد ممكن ما يشتغلش. لسه ما اتجربش على جهاز حقيقي |
-| أقدم من 17.4 / أندرويد | مش مدعوم |
+| PC | Windows 10 or 11, 64-bit, with [Apple Devices](https://apps.microsoft.com/detail/9np83lwlpz9k) installed |
+| iOS 27 or newer | Live video and full control |
+| iOS 17.4 to 26 | A series of screenshots (slower), and the keyboard may not work. Not yet tried on a real device |
+| Older than 17.4, or Android | Not supported |
 
-المقاسات الحقيقية متسجلة من iPhone XS لحد iPhone 17 وiPhone Air. أي موديل تاني مقاسه بيتحسب تقريبي من شاشته. الأداة اتجربت فعليًا على iPhone 13 Pro بإصدار iOS 27.2.1.
+Real sizes are built in from the iPhone XS to the iPhone 17 family and iPhone Air. Any other model gets an approximate size worked out from its screen. The program has been tried on an iPhone 13 Pro with iOS 27.2.1.
 
-## التشغيل
+## Installation
 
-نزّل ملف `Stay-Here-Setup` من [صفحة الإصدارات](https://github.com/abanoubnasser1/stay-here/releases/latest) وشغّله. مش محتاج Python ولا صلاحيات أدمن. الملف مش متوقّع رقميًا، فويندوز ممكن يظهر تحذير SmartScreen.
+Download `Stay-Here-Setup` from the [releases page](https://github.com/abanoubnasser1/stay-here/releases/latest) and run it. It needs neither Python nor administrator rights. The file isn't code-signed, so Windows may show a SmartScreen warning.
 
-أو من الكود: ثبّت [Python 3.12](https://www.python.org/downloads/)، ونزّل الريبو، ودبل كليك على `Stay Here.bat`.
+To run from source instead, install [Python 3.12](https://www.python.org/downloads/), download this repository and double-click `Stay Here.bat`.
 
-### أول مرة (كابل USB مرة واحدة)
+### First time (USB cable, once)
 
-1. افتح **Apple Devices** على الكمبيوتر.
-2. وصّل الآيفون، افتح القفل، واضغط **Trust**.
-3. على الآيفون افتح `Settings > Privacy & Security > Developer Mode` وشغّله. بعد الريستارت اضغط **Turn On**.
-4. الشاشة هتظهر لوحدها. أول مرة بينزّل ملفات أبل للمطورين، فمحتاج نت.
+1. Open **Apple Devices** on the PC.
+2. Connect the iPhone, unlock it and tap **Trust**.
+3. On the iPhone, open `Settings > Privacy & Security > Developer Mode` and turn it on. After the restart, tap **Turn On**.
+4. The screen appears by itself. The first time, Apple's developer files are downloaded, so you need an internet connection.
 
-### الـWi-Fi
+### Wi-Fi
 
-والشاشة ظاهرة بالكابل: كليك يمين على إطار الموبايل، وبعدها **الاتصال**، وبعدها **تجهيز الـWi-Fi**. افصل الكابل وخلي الجهازين على نفس الشبكة. الأداة بتلاقي الآيفون حتى لو الراوتر غيّر عنوانه.
+While the screen is showing over the cable, right-click the phone's frame, then choose **الاتصال** (Connection) and **تجهيز الـWi-Fi** (Set up Wi-Fi). Unplug the cable and keep both devices on the same network. The program finds the iPhone even if the router gives it a new address.
 
-### ينفع أقفل Developer Mode؟
+### Can I turn Developer Mode off?
 
-لأ، لازم يفضل شغال طول ما بتستخدم الأداة: خدمات أبل للعرض واللمس مش بتشتغل من غيره. الوضع ده بيقلل حماية الجهاز شوية، فاقفله لو مش هتستخدم الأداة فترة.
+No. It has to stay on for as long as you use the program, because Apple's screen and touch services don't work without it. It lowers the phone's protection a little, so turn it off if you won't be using the program for a while.
 
-## التحكم
+## Controls
 
-| على الكمبيوتر | على الآيفون |
+| On the PC | On the iPhone |
 |---|---|
-| كليك / سحب | لمس / سحب |
-| عجلة الماوس | سكرول |
-| كليك يمين على الشاشة | الشاشة الرئيسية |
-| كليك بالعجلة | قفل / فتح الشاشة |
-| الأزرار الجانبية المرسومة | الصوت والقفل |
-| الكيبورد | كتابة (اللغة حسب كيبورد الآيفون) |
-| Ctrl+V | لصق نص الكمبيوتر |
-| سحب إطار الموبايل | تحريك النافذة |
-| Ctrl + عجلة | تكبير / تصغير |
-| كليك يمين على الإطار | القائمة |
+| Click / drag | Tap / drag |
+| Mouse wheel | Scroll |
+| Right-click on the screen | Home screen |
+| Wheel click | Lock / wake the screen |
+| The side buttons drawn on the phone | Volume and lock |
+| Keyboard | Typing (the language follows the iPhone's keyboard) |
+| Ctrl+V | Paste text from the PC |
+| Drag the phone's frame | Move the window |
+| Ctrl + wheel | Zoom in / out |
+| Right-click on the frame | Menu |
 
-## مش بيوصل؟
+## Not connecting?
 
-اضغط **«مش بيوصل؟ افحص»** على الشاشة، أو من القائمة **فحص وحل مشاكل الاتصال**. الأداة بتفحص خدمة أبل والكابل والـTrust وإصدار iOS وDeveloper Mode والـWi-Fi، وبتقولك تعمل إيه بالظبط.
+Click **مش بيوصل؟ افحص** (Not connecting? Check) on the screen, or choose **فحص وحل مشاكل الاتصال** (Check and fix connection problems) from the menu. It checks Apple's service, the cable, Trust, the iOS version, Developer Mode and Wi-Fi, and tells you exactly what to do.
 
-- **الصورة بتقطّع على الـWi-Fi:** استخدم شبكة 5GHz وقرّب من الراوتر، أو ارجع للكابل.
-- **الشاشة وقفت:** الكاميرا أو المايك شغالين على الآيفون، أو الشاشة مقفولة.
-- **المقاس مش مظبوط:** القائمة، وبعدها الحجم، وبعدها ضبط المقاس بكارت بنك.
-- **تفاصيل تقنية:** ملف `stay_here.log` في `%LOCALAPPDATA%\Stay Here Data` (أو جنب الكود لو مشغّله منه). الـscreenshots بتتحفظ في `Pictures\Stay Here`.
+- **The picture stutters on Wi-Fi:** use a 5 GHz network and move closer to the router, or go back to the cable.
+- **The screen stopped:** the iPhone's camera or microphone is in use, or the phone is locked.
+- **The size is off:** in the menu, open **الحجم** (Size) and choose **ضبط المقاس بكارت بنك** (Calibrate with a bank card).
+- **Technical details:** see `stay_here.log` in `%LOCALAPPDATA%\Stay Here Data`, or next to the code when running from source. Screenshots are saved in `Pictures\Stay Here`, or in `screenshots` when running from source.
 
-الصوت بيفضل على الآيفون، والمحتوى المحمي (زي نتفليكس) ممكن يظهر أسود.
+Sound stays on the iPhone, and protected content such as Netflix may appear black.
 
-## الخصوصية
+## Privacy
 
-الصورة واللمس بين الآيفون والكمبيوتر مباشرة، ومفيش سيرفر للأداة. الاتصال بالنت بيحصل عشان تنزيل ملفات المطورين (من GitHub) وتوقيعها لجهازك من سيرفرات أبل. لو البحث العادي عن الآيفون فشل، الأداة بتدوّر على أجهزة أبل على شبكتك المحلية بس.
-
-## English
-
-1. Install [Apple Devices](https://apps.microsoft.com/detail/9np83lwlpz9k), then download and run `Stay-Here-Setup` from the [latest release](https://github.com/abanoubnasser1/stay-here/releases/latest). It is not code-signed, so Windows may show a SmartScreen warning.
-2. Connect the iPhone by USB, unlock it and tap **Trust**.
-3. Turn on `Settings > Privacy & Security > Developer Mode`, restart, tap **Turn On**. It has to stay on while you use the tool.
-4. For Wi-Fi: right-click the phone's frame, open the second submenu (الاتصال) and pick the last item (تجهيز الـWi-Fi), then unplug.
-
-Live video needs iOS 27; iOS 17.4 to 26 falls back to slower screenshots (untested on a real device). Android is not supported.
+The picture and your touches travel directly between the iPhone and the PC, and the program has no server. It goes online to download the developer files (from GitHub) and have them signed for your device by Apple's servers. If the usual search for the iPhone fails, the program looks for Apple devices on your local network only.
 
 ## Development
 
