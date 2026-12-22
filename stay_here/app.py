@@ -25,9 +25,10 @@ from PySide6.QtGui import (
     QPixmap,
     QTransform,
 )
-from PySide6.QtWidgets import QApplication, QDialog, QInputDialog, QLabel, QMenu, QPushButton, QSlider, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QApplication, QDialog, QInputDialog, QLabel, QLineEdit, QMenu, QPushButton, QSlider, QVBoxLayout, QWidget
 
 from . import doctor, models
+from .notify import Notifier, new_channel
 
 # Settings, log and screenshots: next to the source, or in the user's own folder for the installed program.
 if getattr(sys, "frozen", False):
@@ -79,12 +80,17 @@ class Phone(QWidget):
         self._fitted_screen = None
         self._chrome: QPixmap | None = None
         self.help_rect = QRectF()
+        self.stopped = False
+        self.notifier = Notifier(self)
+        self.notifier.stop_requested.connect(self.stop_sharing)
+        self.notifier.failed.connect(lambda: self._set_notice("الإشعار ماوصلش للآيفون\nاتأكد من الإنترنت"))
 
         engine.frame_ready.connect(self._on_frame)
         engine.status.connect(self._on_status)
         engine.device.connect(self._on_device)
         engine.notice.connect(self._set_notice)
         engine.display.connect(self._on_display)
+        engine.sharing.connect(self.announce)
         engine.host_found.connect(lambda h: settings.setValue("host", h))
         self.refit()
         if pos := settings.value("pos"):
@@ -308,7 +314,7 @@ class Phone(QWidget):
         p.setBrush(QColor(255, 255, 255, 38))
         p.drawRoundedRect(b, b.height() / 2, b.height() / 2)
         p.setPen(QColor("white"))
-        p.drawText(b, int(Qt.AlignmentFlag.AlignCenter), "مش بيوصل؟ افحص")
+        p.drawText(b, int(Qt.AlignmentFlag.AlignCenter), "رجّع العرض" if self.stopped else "مش بيوصل؟ افحص")
 
     def _draw_notice(self, p: QPainter, s: QRectF) -> None:
         p.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
@@ -339,7 +345,7 @@ class Phone(QWidget):
                 self.pressed = True
                 self.engine.send("touch", "down", *self._touch_point(e.position()))
             elif self.image is None and self.help_rect.contains(pt):
-                self.troubleshoot()
+                self.resume_sharing() if self.stopped else self.troubleshoot()
             elif name := self._button_at(pt):
                 self.engine.send("button", name)
             else:
@@ -444,6 +450,11 @@ class Phone(QWidget):
         conn.addAction(f"عنوان الآيفون: {self.engine.host or 'تلقائي'}…", self.ask_host)
         setup = conn.addAction("تجهيز الـWi-Fi (والكابل متوصل)", lambda: self.engine.send("setup-wifi"))
         setup.setEnabled(self.image is not None)
+        if self.stopped:
+            m.addAction("رجّع العرض", self.resume_sharing)
+        else:
+            m.addAction("إيقاف العرض", self.stop_sharing)
+        m.addAction("إشعار على الآيفون بزرار إيقاف…", lambda: NotifySetup(self).exec())
         m.addAction("فحص وحل مشاكل الاتصال…", self.troubleshoot)
         top = m.addAction("فوق كل النوافذ", self.toggle_top)
         top.setCheckable(True)
@@ -452,6 +463,32 @@ class Phone(QWidget):
         m.addAction("تصغير", self.showMinimized)
         m.addAction("خروج", self.close)
         return m
+
+    # ----- stopping, here or from the phone
+    @property
+    def notify_on(self) -> bool:
+        return self.settings.value("notify", "false") == "true"
+
+    def channels(self) -> tuple[str, str]:
+        for key in ("notify_channel", "notify_stop_channel"):
+            if not self.settings.value(key):
+                self.settings.setValue(key, new_channel())
+        return self.settings.value("notify_channel"), self.settings.value("notify_stop_channel")
+
+    def announce(self) -> None:
+        if self.notify_on:
+            self.notifier.start(*self.channels())
+
+    def stop_sharing(self) -> None:
+        self.stopped = True
+        self.notifier.stop()
+        self.engine.pause()
+        self.update()
+
+    def resume_sharing(self) -> None:
+        self.stopped = False
+        self.engine.resume()
+        self.update()
 
     def troubleshoot(self) -> None:
         CheckUp(self, self.engine.host).exec()
@@ -518,6 +555,7 @@ class Phone(QWidget):
     def closeEvent(self, e) -> None:
         self.settings.setValue("pos", self.pos())
         self.hide()
+        self.notifier.stop()
         self.engine.shutdown()
         e.accept()
         QApplication.quit()
@@ -551,6 +589,54 @@ class Calibrate(QDialog):
     def _set(self, value: int) -> None:
         self.ppmm = value / 100
         self.card.setFixedSize(round(CARD_MM[0] * self.ppmm), round(CARD_MM[1] * self.ppmm))
+
+
+class NotifySetup(QDialog):
+    """Turns on the notification that the ntfy app shows on the iPhone."""
+
+    def __init__(self, phone: Phone) -> None:
+        super().__init__(phone)
+        self.phone = phone
+        self.setWindowTitle("إشعار على الآيفون - Stay Here")
+        self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        self.setMinimumWidth(460)
+        lay = QVBoxLayout(self)
+        text = QLabel(wordWrap=True, textFormat=Qt.TextFormat.RichText)
+        text.setText(
+            '<p dir="rtl">كل ما شاشة الآيفون تتعرض هنا، يوصلك إشعار عليه فيه زرار <b>إيقاف العرض</b>.</p>'
+            '<p dir="rtl"><b>1.</b> نزّل تطبيق <b>ntfy</b> المجاني على الآيفون من الـApp Store، ووافق على الإشعارات.</p>'
+            '<p dir="rtl"><b>2.</b> افتحه ودوس +، والصق اسم القناة ده، ودوس Subscribe:</p>'
+        )
+        lay.addWidget(text)
+        name = QLineEdit(phone.channels()[0], readOnly=True)
+        name.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+        lay.addWidget(name)
+        self.copy = QPushButton("انسخ الاسم على الآيفون")
+        self.copy.setEnabled(phone.image is not None)
+        self.copy.clicked.connect(self._copy)
+        lay.addWidget(self.copy)
+        note = QLabel(
+            "عشان تشوف الزرار، دوس على الإشعار دوسة طويلة. الإشعار بيعدّي على سيرفر ntfy.sh، ومفيش فيه أي حاجة من شاشتك."
+            " ما تديش اسم القناة لحد.",
+            wordWrap=True,
+        )
+        lay.addWidget(note)
+        self.toggle = QPushButton("اقفل الإشعار" if phone.notify_on else "شغّل الإشعار")
+        self.toggle.clicked.connect(self._toggle)
+        lay.addWidget(self.toggle)
+
+    def _copy(self) -> None:
+        self.phone.engine.send("paste", self.phone.channels()[0])
+        self.copy.setText("اتنسخ. الصقه في ntfy على الآيفون")
+
+    def _toggle(self) -> None:
+        on = not self.phone.notify_on
+        self.phone.settings.setValue("notify", "true" if on else "false")
+        if not on:
+            self.phone.notifier.stop()
+        elif self.phone.image is not None:
+            self.phone.announce()  # doubles as a test: the notification arrives now
+        self.accept()
 
 
 class CheckUp(QDialog):
