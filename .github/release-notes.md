@@ -1,12 +1,12 @@
-الآيفون على شاشة الويندوز بحجمه الحقيقي، تتحكم فيه بالماوس والكيبورد، بالـUSB أو الـWi-Fi. أول إصدار.
+Your iPhone on the Windows desktop at its real size, controlled with mouse and keyboard over USB or Wi-Fi. First release.
 
-**التسطيب:**
-1. سطّب [Apple Devices](https://apps.microsoft.com/detail/9np83lwlpz9k) من Microsoft Store وافتحه.
-2. نزّل `Stay-Here-Setup` اللي تحت وشغّله. مش محتاج Python ولا صلاحيات أدمن.
-3. وصّل الآيفون بالكابل أول مرة، اضغط Trust، وشغّل Developer Mode. الخطوات كاملة في الـREADME.
+**Installation:**
+1. Install [Apple Devices](https://apps.microsoft.com/detail/9np83lwlpz9k) from the Microsoft Store and open it.
+2. Download `Stay-Here-Setup` below and run it. It needs neither Python nor administrator rights.
+3. Connect the iPhone by cable the first time, tap Trust, and turn on Developer Mode. The README has the full steps.
 
-**محتاج:** ويندوز 10 أو 11 (64-bit). iOS 27 للفيديو المباشر، ومن iOS 17.4 لحد 26 لقطات أبطأ (لسه ما اتجربتش على جهاز حقيقي). أندرويد مش مدعوم.
+**Requires:** Windows 10 or 11 (64-bit). iOS 27 for live video; iOS 17.4 to 26 gets slower screenshots (not yet tried on a real device). Android is not supported. The interface is in Arabic.
 
-Developer Mode لازم يفضل شغال طول ما بتستخدم الأداة.
+Developer Mode has to stay on for as long as you use the program.
 
-الملف مش متوقّع رقميًا، فويندوز ممكن يظهر تحذير SmartScreen.
+The file isn't code-signed, so Windows may show a SmartScreen warning.
