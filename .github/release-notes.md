@@ -1,4 +1,6 @@
-Your iPhone on the Windows desktop at its real size, controlled with mouse and keyboard over USB or Wi-Fi. First release.
+Your iPhone on the Windows desktop at its real size, controlled with mouse and keyboard over USB or Wi-Fi.
+
+**In this release:** the installer has Stay Here's own look, is in English, and can take you to [abanoubnasser.com](https://abanoubnasser.com/stay-here) when it's done. The program itself works as before.
 
 **Installation:**
 1. Install [Apple Devices](https://apps.microsoft.com/detail/9np83lwlpz9k) from the Microsoft Store and open it.

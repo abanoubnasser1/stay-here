@@ -79,7 +79,7 @@ python tests/probe_live.py 20    # measure a real iPhone's stream
 
 pip install -r requirements-build.txt
 python build.py                  # standalone version in dist/
-iscc /DAppVersion=0.1.0 installer.iss   # installer, needs Inno Setup 6
+iscc /DAppVersion=0.1.1 installer.iss   # installer, needs Inno Setup 6
 ```
 
 ## License
