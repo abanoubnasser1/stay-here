@@ -30,7 +30,7 @@ jobs:
           echo "VERSION=$v" >> "$GITHUB_ENV"
       - name: Tests that need no iPhone
         shell: bash
-        run: for t in doctor video refresh keyboard notify engine_idle; do python "tests/test_$t.py" || exit 1; done
+        run: for t in doctor video refresh keyboard arabic notify engine_idle; do python "tests/test_$t.py" || exit 1; done
       - run: python build.py
       - name: Build the installer
         shell: pwsh

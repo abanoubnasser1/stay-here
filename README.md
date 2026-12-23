@@ -49,7 +49,7 @@ No. It has to stay on for as long as you use the program, because Apple's screen
 | Right-click on the screen | Home screen |
 | Wheel click | Lock / wake the screen |
 | The side buttons drawn on the phone | Volume and lock |
-| Keyboard | Typing (the language follows the iPhone's keyboard) |
+| Keyboard | Typing. Set Windows and the iPhone to the same language; Arabic letters come out as printed on a Windows keyboard |
 | Ctrl+V | Paste text from the PC |
 | Drag the phone's frame | Move the window |
 | Ctrl + wheel | Zoom in / out |
@@ -68,10 +68,10 @@ Sound stays on the iPhone, and protected content such as Netflix may appear blac
 
 ## Coming soon
 
-These aren't finished yet:
+These are in the program but still have to be confirmed on a real iPhone:
 
-- **The iPhone's own keyboard.** iOS hides it while the PC's keyboard is attached. Since 0.1.2 the PC's keyboard detaches after 4 seconds without typing, which should bring it back. This still has to be confirmed on a real iPhone. If it stays hidden, close Stay Here.
-- **Arabic letters in Windows order.** Apple arranges some Arabic letters differently, so the د key types ة. Until this is built in, look on the iPhone for an **Arabic PC** layout in `Settings > General > Keyboard > Hardware Keyboard`, which only appears just after you type from the PC.
+- **The iPhone's own keyboard.** iOS hides it while the PC's keyboard is attached. The PC's keyboard detaches after 4 seconds without typing, which should bring it back. If it stays hidden, close Stay Here.
+- **Arabic letters in Windows order.** Since 0.1.3 the د key should type د, and the same for the other letters that Apple keeps on different keys. If you chose the **Arabic PC** layout on the iPhone before, switch off **حروف عربي بترتيب ويندوز** (Arabic letters in Windows order) in the menu.
 - **A notification on the iPhone with a stop button.** You can try it now: right-click the frame, choose **إشعار على الآيفون بزرار إيقاف** (Notification on the iPhone with a stop button) and follow the steps. It's off by default and needs the free [ntfy](https://ntfy.sh) app. The PC side is tested; the button on the iPhone isn't yet.
 
 ## Privacy
@@ -84,12 +84,12 @@ If you turn on the iPhone notification, a short "your screen is being shown" mes
 
 ```
 python -m stay_here --demo       # simulated phone
-python tests/test_window.py      # also: test_video, test_doctor, test_refresh, test_keyboard, test_notify, test_engine_idle
+python tests/test_window.py      # also: test_video, test_doctor, test_refresh, test_keyboard, test_arabic, test_notify, test_engine_idle
 python tests/probe_live.py 20    # measure a real iPhone's stream
 
 pip install -r requirements-build.txt
 python build.py                  # standalone version in dist/
-iscc /DAppVersion=0.1.2 installer.iss   # installer, needs Inno Setup 6
+iscc /DAppVersion=0.1.3 installer.iss   # installer, needs Inno Setup 6
 ```
 
 ## License

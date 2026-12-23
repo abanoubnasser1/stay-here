@@ -1,11 +1,8 @@
 Your iPhone on the Windows desktop at its real size, controlled with mouse and keyboard over USB or Wi-Fi.
 
-**In this release:**
-- **Stop showing:** the menu has a stop command (إيقاف العرض). Stay Here then stays disconnected until you bring the screen back.
-- **The iPhone's own keyboard:** the PC's keyboard now detaches after 4 seconds without typing, so iOS can show its own again. Not yet confirmed on a real iPhone.
-- **To try, off by default:** a notification on the iPhone with a stop button, through the free ntfy app. The button on the iPhone hasn't been tested yet.
+**In this release:** Arabic letters should come out as printed on a Windows keyboard. Apple keeps some of them on different keys, so د typed ة, and ط, ذ, ز, ر, و and لا were off too. Set both Windows and the iPhone to Arabic. If you chose the "Arabic PC" layout on the iPhone before, switch off حروف عربي بترتيب ويندوز in the menu.
 
-**Coming soon:** Arabic letters in Windows order. For now the د key types ة; the README has a workaround to try.
+Tested against the Windows Arabic keyboard and Apple's published layout, not yet on a real iPhone. Two things from 0.1.2 also still have to be confirmed on one: the iPhone's own keyboard coming back after you stop typing, and the stop button in the optional notification.
 
 **Installation:**
 1. Install [Apple Devices](https://apps.microsoft.com/detail/9np83lwlpz9k) from the Microsoft Store and open it.
