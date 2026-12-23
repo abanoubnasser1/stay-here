@@ -27,7 +27,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QApplication, QDialog, QInputDialog, QLabel, QLineEdit, QMenu, QPushButton, QSlider, QVBoxLayout, QWidget
 
-from . import doctor, models
+from . import arabic, doctor, models
 from .notify import Notifier, new_channel
 
 # Settings, log and screenshots: next to the source, or in the user's own folder for the installed program.
@@ -54,6 +54,8 @@ SCAN |= {0x1D: 0xE3, 0x11D: 0xE7}  # Ctrl acts as the iPhone's Command key: Ctrl
 SCAN |= {0x148: 0x52, 0x150: 0x51, 0x14B: 0x50, 0x14D: 0x4F, 0x147: 0x4A, 0x14F: 0x4D, 0x149: 0x4B, 0x151: 0x4E}
 SCAN |= {0x153: 0x4C, 0x11C: 0x28}
 
+SHIFTS = {0xE1, 0xE5}
+
 
 class Phone(QWidget):
     def __init__(self, engine, settings: QSettings) -> None:
@@ -73,7 +75,7 @@ class Phone(QWidget):
         self.image: QImage | None = None
         self.rotation = 0
         self.pressed = False
-        self.held: set[int] = set()
+        self.held: dict[int, int] = {}  # PC key (scan code) -> key held down on the phone
         self.wheel_pos: QPointF | None = None
         self.wheel_timer = QTimer(self, singleShot=True, interval=140, timeout=self._wheel_end)
         self.notice_timer = QTimer(self, singleShot=True, interval=5000, timeout=lambda: self._set_notice(""))
@@ -397,20 +399,43 @@ class Phone(QWidget):
 
     # ----- keyboard
     def keyPressEvent(self, e) -> None:
-        usage = SCAN.get(e.nativeScanCode())
+        scan = e.nativeScanCode()
+        usage = SCAN.get(scan)
         if usage is None or e.isAutoRepeat() or self.image is None:
             return
-        if usage == 0x19 and self.held & {0xE3, 0xE7}:  # Ctrl+V: hand over the PC clipboard first
+        held = set(self.held.values())
+        command = held & {0xE2, 0xE3, 0xE6, 0xE7}
+        if usage == 0x19 and held & {0xE3, 0xE7}:  # Ctrl+V: hand over the PC clipboard first
             if text := QGuiApplication.clipboard().text():
                 self.engine.send("paste", text)
-        self.held.add(usage)
-        self.engine.send("keys", frozenset(self.held))
+        if not command and self.windows_arabic and arabic.windows_is_arabic():
+            shift = bool(held & SHIFTS)
+            keys = arabic.chords(e.text())
+            if len(keys) == 1 and keys[0][1] == shift:
+                usage = keys[0][0]
+            elif keys:  # another Shift state, or two letters on one key (لا): press them here and now
+                for key, shifted in keys:
+                    down = (held - SHIFTS) | ({arabic.SHIFT} if shifted else set())
+                    self.engine.send("keys", frozenset(down | {key}))
+                    self.engine.send("keys", frozenset(down))
+                self.engine.send("keys", frozenset(held))
+                return
+        self.held[scan] = usage
+        self._send_keys()
 
     def keyReleaseEvent(self, e) -> None:
-        usage = SCAN.get(e.nativeScanCode())
-        if usage in self.held and not e.isAutoRepeat():
-            self.held.discard(usage)
-            self.engine.send("keys", frozenset(self.held))
+        if not e.isAutoRepeat() and self.held.pop(e.nativeScanCode(), None) is not None:
+            self._send_keys()
+
+    def _send_keys(self) -> None:
+        self.engine.send("keys", frozenset(self.held.values()))
+
+    @property
+    def windows_arabic(self) -> bool:
+        return self.settings.value("windows_arabic", "true") == "true"
+
+    def toggle_arabic(self) -> None:
+        self.settings.setValue("windows_arabic", "false" if self.windows_arabic else "true")
 
     def focusNextPrevChild(self, _next) -> bool:
         return False  # Tab belongs to the phone
@@ -454,6 +479,9 @@ class Phone(QWidget):
             m.addAction("رجّع العرض", self.resume_sharing)
         else:
             m.addAction("إيقاف العرض", self.stop_sharing)
+        a = m.addAction("حروف عربي بترتيب ويندوز", self.toggle_arabic)
+        a.setCheckable(True)
+        a.setChecked(self.windows_arabic)
         m.addAction("إشعار على الآيفون بزرار إيقاف…", lambda: NotifySetup(self).exec())
         m.addAction("فحص وحل مشاكل الاتصال…", self.troubleshoot)
         top = m.addAction("فوق كل النوافذ", self.toggle_top)

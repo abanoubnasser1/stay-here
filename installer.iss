@@ -1,5 +1,5 @@
 ; Inno Setup script. Build the program first (python build.py), then:
-;   iscc /DAppVersion=0.1.2 installer.iss
+;   iscc /DAppVersion=0.1.3 installer.iss
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
